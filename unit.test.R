@@ -1,5 +1,5 @@
 library(testthat)
-asdfasdf
+
 test_that("Scenario 1: Base logic and absolute endemics calculation", {
   # Mock data: 3 cells (A, B, C), 3 species (Sp1, Sp2, Sp3)
   # Sp1 is widespread globally; Sp2 is only in B; Sp3 is only in C

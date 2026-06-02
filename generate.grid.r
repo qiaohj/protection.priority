@@ -3,20 +3,22 @@ library(sf)
 library(Matrix)
 library(ggplot2)
 library(viridis)
+
+#创建全球六边形网格
 dggs<-dggridR::dgconstruct(spacing=100, metric = TRUE, resround = 'nearest')
 grid_sf <- dgearthgrid(dggs)
 #ggplot(grid_sf)+geom_sf()
-grid_sf$cell <- as.character(grid_sf$seqnum)
-sf_use_s2(FALSE) 
-adj_obj <- st_intersects(grid_sf, grid_sf)
-sf_use_s2(TRUE)
+grid_sf$cell <- as.character(grid_sf$seqnum) #网格编号
+
+#计算每个网格的邻居
+adj_obj <- st_intersects(grid_sf, grid_sf)   #相交计算
 adj_list <- lapply(1:length(adj_obj), function(i) {
   neighbors <- adj_obj[[i]]
   neighbors <- neighbors[neighbors != i]
   return(grid_sf$cell[neighbors])
-})
+})                                           #去掉自己
 names(adj_list) <- grid_sf$cell
-adj_list<-readRDS("../Data/adj.rda")
+
 if (F){
   target<-"10000"
   cells_id<-c(target, adj_list[[target]])
@@ -26,8 +28,9 @@ if (F){
   ggplot(cells)+geom_sf(aes(fill=color))+coord_sf()
 }
 
-write_sf(grid_sf, "../Shape/full.grid/full.gird.shp")
-saveRDS(adj_list, "../Data/adj.rda")
+write_sf(grid_sf, "./Shape/full_grid.shp")
+saveRDS(adj_list, "./Data/adj.rda")
+
 
 get_local_grid <- function(start_cell, adj_list, target_n = 1000) {
   visited <- c(start_cell)
